@@ -1,0 +1,37 @@
+# Local learning setup: web app + PostgreSQL.  Values come from your .env file.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-eventapp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-eventbooking}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-eventapp}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-eventbooking}
+      SECRET_KEY: ${SECRET_KEY:?Copy .env.example to .env and set SECRET_KEY}
+      STATIC_BASE_URL: ${STATIC_BASE_URL:-}
+      MAX_TICKETS_PER_RESERVATION: ${MAX_TICKETS_PER_RESERVATION:-5}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      # Loopback only: reachable from this computer, not from your network.
+      # Change to "8000:8000" only if you deliberately want others to reach it.
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  pgdata:

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Upcoming events{% endblock %}
+{% block content %}
+<h1>Upcoming events</h1>
+{% if not events %}
+  <p class="notice">No events yet. Run <code>python manage.py seed</code> (see README).</p>
+{% endif %}
+<ul class="cards">
+  {% for e in events %}
+  <li class="card">
+    <h2><a href="{{ url_for('main.event_detail', slug=e.slug) }}">{{ e.title }}</a></h2>
+    <p class="meta">{{ e.starts_at|fmt_dt }} &middot; {{ e.venue }}</p>
+    <p>{{ e.description }}</p>
+    <p class="capacity {% if e.remaining == 0 %}soldout{% endif %}">
+      {% if e.remaining == 0 %}Sold out{% else %}{{ e.remaining }} of {{ e.capacity }} tickets left{% endif %}
+    </p>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

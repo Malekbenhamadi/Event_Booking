@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Event Booking{% endblock %} - Learning Demo</title>
+  <link rel="stylesheet" href="{{ static_url('style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="{{ url_for('main.index') }}">
+      <img src="{{ static_url('hero.svg') }}" alt="" width="40" height="40">
+      Event Booking
+    </a>
+    <span class="badge">Learning demo - no real payments</span>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>AWS learning project. Please do not enter real personal data.</p>
+  </footer>
+</body>
+</html>

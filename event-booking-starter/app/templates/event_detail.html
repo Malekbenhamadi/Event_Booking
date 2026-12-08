@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('main.index') }}">&larr; All events</a></p>
+<h1>{{ event.title }}</h1>
+<p class="meta">{{ event.starts_at|fmt_dt }} &middot; {{ event.venue }}</p>
+<p>{{ event.description }}</p>
+<p class="capacity {% if event.remaining == 0 %}soldout{% endif %}">
+  {% if event.remaining == 0 %}Sold out{% else %}{{ event.remaining }} of {{ event.capacity }} tickets left{% endif %}
+</p>
+{% if errors.quantity and event.remaining == 0 %}<p class="error">{{ errors.quantity }}</p>{% endif %}
+
+{% if event.remaining > 0 %}
+<form method="post" action="{{ url_for('main.reserve', slug=event.slug) }}" class="form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <label for="quantity">Tickets (1-{{ max_tickets }})</label>
+  <input id="quantity" name="quantity" type="number" min="1" max="{{ max_tickets }}"
+         value="{{ values.get('quantity', '1') }}" required>
+  {% if errors.quantity %}<p class="error">{{ errors.quantity }}</p>{% endif %}
+
+  <label for="alias">Alias (optional nickname, not your real name or email)</label>
+  <input id="alias" name="alias" type="text" maxlength="30" value="{{ values.get('alias', '') }}">
+  {% if errors.alias %}<p class="error">{{ errors.alias }}</p>{% endif %}
+
+  <button type="submit">Reserve (free, demo only)</button>
+</form>
+{% endif %}
+{% endblock %}

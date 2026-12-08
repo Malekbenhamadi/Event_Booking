@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Reservation confirmed{% endblock %}
+{% block content %}
+<h1>Reservation confirmed</h1>
+<div class="card">
+  <p>Your reservation code:</p>
+  <p class="code">{{ r.code }}</p>
+  <p><strong>{{ r.title }}</strong><br>
+     {{ r.starts_at|fmt_dt }} &middot; {{ r.venue }}</p>
+  <p>Tickets: {{ r.quantity }}</p>
+  {% if r.alias %}<p>Alias: {{ r.alias }}</p>{% endif %}
+  <p class="meta">Demo only: no payment was taken. Keep this page's address to view the reservation again.</p>
+</div>
+<p><a href="{{ url_for('main.index') }}">&larr; Back to events</a></p>
+{% endblock %}
