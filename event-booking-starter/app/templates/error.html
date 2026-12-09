@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<h1>{{ title }}</h1>
-<p>{{ message }}</p>
-<p><a href="{{ url_for('main.index') }}">&larr; Back to events</a></p>
+<div class="page-top"><a class="back-link" href="{{ url_for('main.index') }}"><span aria-hidden="true">←</span> Back to events</a><span class="page-context">EVENT BOOKING</span></div>
+<section class="error-state" aria-labelledby="error-title">
+  <div class="error-illustration" aria-hidden="true"><span>!</span><span class="error-orbit"></span></div>
+  <p class="eyebrow">WE HIT A SNAG</p>
+  <h1 id="error-title">{{ title }}</h1>
+  <p class="error-message">{{ message }}</p>
+  <a class="button" href="{{ url_for('main.index') }}">Back to events <span aria-hidden="true">↗</span></a>
+  <p class="error-footnote">Please try again in a moment.</p>
+</section>
 {% endblock %}

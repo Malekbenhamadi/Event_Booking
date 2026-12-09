@@ -1,29 +1,46 @@
 {% extends "base.html" %}
 {% block title %}{{ event.title }}{% endblock %}
 {% block content %}
-<p><a href="{{ url_for('main.index') }}">&larr; All events</a></p>
-<h1>{{ event.title }}</h1>
-<p class="meta">{{ event.starts_at|fmt_dt }} &middot; {{ event.venue }}</p>
-<p>{{ event.description }}</p>
-<p class="capacity {% if event.remaining == 0 %}soldout{% endif %}">
-  {% if event.remaining == 0 %}Sold out{% else %}{{ event.remaining }} of {{ event.capacity }} tickets left{% endif %}
-</p>
-{% if errors.quantity and event.remaining == 0 %}<p class="error">{{ errors.quantity }}</p>{% endif %}
-
-{% if event.remaining > 0 %}
-<form method="post" action="{{ url_for('main.reserve', slug=event.slug) }}" class="form">
-  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-
-  <label for="quantity">Tickets (1-{{ max_tickets }})</label>
-  <input id="quantity" name="quantity" type="number" min="1" max="{{ max_tickets }}"
-         value="{{ values.get('quantity', '1') }}" required>
-  {% if errors.quantity %}<p class="error">{{ errors.quantity }}</p>{% endif %}
-
-  <label for="alias">Alias (optional nickname, not your real name or email)</label>
-  <input id="alias" name="alias" type="text" maxlength="30" value="{{ values.get('alias', '') }}">
-  {% if errors.alias %}<p class="error">{{ errors.alias }}</p>{% endif %}
-
-  <button type="submit">Reserve (free, demo only)</button>
-</form>
+<div class="page-top"><a class="back-link" href="{{ url_for('main.index') }}"><span aria-hidden="true">←</span> All events</a><span class="page-context">EXPLORE / RESERVE</span></div>
+{% if errors %}
+<div class="detail-alert error-box" role="alert"><strong>Your reservation needs attention.</strong><ul>{% if errors.quantity %}<li><a href="{% if event.remaining > 0 %}#quantity{% else %}#reservation-heading{% endif %}">{{ errors.quantity }}</a></li>{% endif %}{% if errors.alias %}<li><a href="{% if event.remaining > 0 %}#alias{% else %}#reservation-heading{% endif %}">{{ errors.alias }}</a></li>{% endif %}</ul></div>
 {% endif %}
+<div class="detail-layout">
+  <article class="detail-content">
+    <div class="detail-art" aria-hidden="true"><img src="{{ static_url('hero.svg') }}?v=events-20261209" alt="" width="480" height="360"><span>GOOD TIMES ARE BETTER SHARED.</span></div>
+    <p class="eyebrow">UPCOMING EVENT</p>
+    <h1>{{ event.title }}</h1>
+    <a class="detail-reserve-jump" href="#reservation-heading">{% if event.remaining == 0 %}View availability{% else %}Reserve your spot{% endif %} <span aria-hidden="true">↓</span></a>
+    <dl class="event-facts"><div><dt>When</dt><dd>{{ event.starts_at|fmt_dt }}</dd></div><div><dt>Where</dt><dd>{{ event.venue }}</dd></div></dl>
+    <section class="about-event" aria-labelledby="about-title"><h2 id="about-title">About this event</h2><p>{{ event.description }}</p></section>
+  </article>
+  <aside class="reservation-panel" aria-labelledby="reservation-heading">
+    <div class="panel-heading"><p class="eyebrow">TICKET RESERVATION</p><h2 id="reservation-heading">{% if event.remaining == 0 %}This event is full{% else %}Reserve your spot{% endif %}</h2><p class="panel-subtitle">Free reservation</p></div>
+    <p class="capacity availability {% if event.remaining == 0 %}soldout{% endif %}"><span class="capacity-dot" aria-hidden="true"></span>{% if event.remaining == 0 %}Sold out{% else %}{{ event.remaining }} of {{ event.capacity }} tickets left{% endif %}</p>
+    {% if event.remaining == 0 %}
+      {% if errors.quantity %}<p class="error error-box" role="alert">{{ errors.quantity }}</p>{% endif %}
+      <p class="soldout-copy">There are no tickets available for this event. Explore the other events to find your next session.</p>
+      <a class="button" href="{{ url_for('main.index') }}">Explore other events <span aria-hidden="true">↗</span></a>
+    {% else %}
+      {% if errors %}<div class="error-box" role="alert"><strong>Let's check your reservation.</strong><p>Review the highlighted fields below. No reservation has been made.</p></div>{% endif %}
+      <form method="post" action="{{ url_for('main.reserve', slug=event.slug) }}" class="form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-field">
+          <label for="quantity">Tickets <span class="label-detail">(1-{{ max_tickets }})</span></label>
+          <p class="field-hint" id="quantity-hint">Choose up to {{ max_tickets }} tickets per reservation, subject to availability.</p>
+          <input id="quantity" name="quantity" type="number" min="1" max="{{ max_tickets }}" step="1" inputmode="numeric" value="{{ values.get('quantity', '1') }}" required aria-describedby="quantity-hint{% if errors.quantity %} quantity-error{% endif %}"{% if errors.quantity %} aria-invalid="true"{% endif %}>
+          {% if errors.quantity %}<p class="error" id="quantity-error">{{ errors.quantity }}</p>{% endif %}
+        </div>
+        <div class="form-field">
+          <label for="alias">Attendee name <span class="label-detail">(optional)</span></label>
+          <p class="field-hint" id="alias-hint">Add a name to help identify this reservation. Up to 30 characters.</p>
+          <input id="alias" name="alias" type="text" maxlength="30" value="{{ values.get('alias', '') }}" autocomplete="off" spellcheck="false" aria-describedby="alias-hint{% if errors.alias %} alias-error{% endif %}"{% if errors.alias %} aria-invalid="true"{% endif %}>
+          {% if errors.alias %}<p class="error" id="alias-error">{{ errors.alias }}</p>{% endif %}
+        </div>
+        <button class="button" type="submit">Confirm reservation <span aria-hidden="true">↗</span></button>
+        <p class="form-note">Your confirmation code will appear after you reserve.</p>
+      </form>
+    {% endif %}
+  </aside>
+</div>
 {% endblock %}

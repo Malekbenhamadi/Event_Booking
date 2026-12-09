@@ -5,9 +5,9 @@ from app.validation import validate_reservation
 
 class ValidationTests(unittest.TestCase):
     def test_valid_with_alias(self):
-        c, e = validate_reservation({"quantity": "2", "alias": " Sky_Fox "}, 5)
+        c, e = validate_reservation({"quantity": "2", "alias": " O'Connor "}, 5)
         self.assertEqual(e, {})
-        self.assertEqual(c, {"quantity": 2, "alias": "Sky_Fox"})
+        self.assertEqual(c, {"quantity": 2, "alias": "O'Connor"})
 
     def test_alias_optional(self):
         c, e = validate_reservation({"quantity": "1", "alias": ""}, 5)
@@ -25,7 +25,7 @@ class ValidationTests(unittest.TestCase):
         self.assertIn("quantity", e)
 
     def test_bad_alias(self):
-        for bad in ["a@b.com", "<script>", "x" * 31, "semi;colon", "emoji\U0001F600"]:
+        for bad in ["a@b.com", "<script>", "x" * 31, "semi;colon", "emoji\U0001F600", "_underscore"]:
             _, e = validate_reservation({"quantity": "1", "alias": bad}, 5)
             self.assertIn("alias", e, bad)
 

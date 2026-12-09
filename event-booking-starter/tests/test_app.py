@@ -40,7 +40,7 @@ class AppTests(unittest.TestCase):
 
     def test_list_shows_seeded_events_and_capacity(self):
         html = self.client.get("/").get_data(as_text=True)
-        self.assertIn("Cloud Study Meetup", html)
+        self.assertIn("City Food &amp; Wine Festival", html)
         self.assertIn("40 of 40 tickets left", html)
 
     def test_unknown_event_404(self):
@@ -49,7 +49,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual(self.client.get("/reservations/not-a-code").status_code, 404)
 
     def test_full_booking_flow(self):
-        slug = "vpc-networking-night"
+        slug = "seasonal-supper-club"
         token = self._token(slug)
         r = self.client.post(f"/events/{slug}/reserve", data={"csrf_token": token, "quantity": "2", "alias": "Sky"})
         self.assertEqual(r.status_code, 303)
@@ -58,18 +58,18 @@ class AppTests(unittest.TestCase):
         html = page.get_data(as_text=True)
         self.assertIn("Reservation confirmed", html)
         self.assertIn("Sky", html)
-        self.assertIn("1 of 3 tickets left", self.client.get("/").get_data(as_text=True))
+        self.assertIn("6 of 8 tickets left", self.client.get("/").get_data(as_text=True))
 
     def test_overbooking_returns_409(self):
-        slug = "vpc-networking-night"
+        slug = "seasonal-supper-club"
         token = self._token(slug)
-        self.assertEqual(self.client.post(f"/events/{slug}/reserve", data={"csrf_token": token, "quantity": "3"}).status_code, 303)
-        r = self.client.post(f"/events/{slug}/reserve", data={"csrf_token": token, "quantity": "1"})
+        self.assertEqual(self.client.post(f"/events/{slug}/reserve", data={"csrf_token": token, "quantity": "5"}).status_code, 303)
+        r = self.client.post(f"/events/{slug}/reserve", data={"csrf_token": token, "quantity": "4"})
         self.assertEqual(r.status_code, 409)
-        self.assertIn("sold out", r.get_data(as_text=True))
+        self.assertIn("Only 3 ticket(s) left", r.get_data(as_text=True))
 
     def test_missing_or_bad_csrf_is_403(self):
-        slug = "cloud-study-meetup"
+        slug = "city-food-wine-festival"
         self.assertEqual(self.client.post(f"/events/{slug}/reserve", data={"quantity": "1"}).status_code, 403)
         self._token(slug)
         r = self.client.post(f"/events/{slug}/reserve", data={"csrf_token": "forged", "quantity": "1"})
@@ -77,14 +77,14 @@ class AppTests(unittest.TestCase):
         self.assertIn("40 of 40", self.client.get("/").get_data(as_text=True))
 
     def test_validation_errors_are_400(self):
-        slug = "cloud-study-meetup"
+        slug = "city-food-wine-festival"
         token = self._token(slug)
         for data in ({"quantity": "0"}, {"quantity": "abc"}, {"quantity": "1", "alias": "a@b.com"}):
             data["csrf_token"] = token
             self.assertEqual(self.client.post(f"/events/{slug}/reserve", data=data).status_code, 400)
 
     def test_request_logs_use_route_pattern_not_reservation_url(self):
-        slug = "vpc-networking-night"
+        slug = "seasonal-supper-club"
         token = self._token(slug)
         r = self.client.post(f"/events/{slug}/reserve", data={"csrf_token": token, "quantity": "1"})
         code_path = r.headers["Location"]
@@ -101,7 +101,7 @@ class AppTests(unittest.TestCase):
         from app import db
         from app.logging_config import JsonFormatter
 
-        slug = "vpc-networking-night"
+        slug = "seasonal-supper-club"
         token = self._token(slug)
         r = self.client.post(f"/events/{slug}/reserve", data={"csrf_token": token, "quantity": "1"})
         path = r.headers["Location"]

@@ -1,4 +1,4 @@
-"""Event Booking starter app (learning project).
+"""Event Booking application.
 
 Flask is imported inside create_app() on purpose: manage.py and the database
 tests can import app.db / app.config without needing the web framework.

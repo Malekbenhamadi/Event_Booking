@@ -3,14 +3,15 @@
 import re
 
 _QUANTITY_RE = re.compile(r"^[0-9]{1,3}$")  # ASCII digits only
-_ALIAS_RE = re.compile(r"^[A-Za-z0-9 _.\-]*$")
+_ALIAS_RE = re.compile(r"^[^\W\d_][\w .'-]*$", re.UNICODE)
 ALIAS_MAX_LENGTH = 30
 
 
 def validate_reservation(form, max_tickets):
     """Return (cleaned, errors). `form` is any mapping with .get().
 
-    The alias is an OPTIONAL nickname. Do not use real names or emails.
+    The attendee name is optional and may contain letters, spaces, apostrophes,
+    hyphens, and periods.
     """
     errors = {}
     cleaned = {}
@@ -27,9 +28,9 @@ def validate_reservation(form, max_tickets):
 
     alias = (form.get("alias") or "").strip()
     if len(alias) > ALIAS_MAX_LENGTH:
-        errors["alias"] = f"Alias can be at most {ALIAS_MAX_LENGTH} characters."
+        errors["alias"] = f"Name can be at most {ALIAS_MAX_LENGTH} characters."
     elif not _ALIAS_RE.match(alias):
-        errors["alias"] = "Alias may only contain letters, digits, spaces, dot, dash and underscore."
+        errors["alias"] = "Enter a valid name using letters, spaces, apostrophes, hyphens or periods."
     else:
         cleaned["alias"] = alias or None
 

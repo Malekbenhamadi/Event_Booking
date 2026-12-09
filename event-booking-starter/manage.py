@@ -1,7 +1,7 @@
 """Explicit database commands. Nothing here runs automatically at app start-up.
 
     python manage.py init-db   create missing tables (safe to repeat, never drops)
-    python manage.py seed      add sample events that are missing (safe to repeat)
+    python manage.py seed      add catalog events that are missing (safe to repeat)
     python manage.py check-db  test the database connection and tables
 """
 
@@ -19,7 +19,7 @@ def main(argv=None):
 
     url = os.environ.get("DATABASE_URL", "").strip()
     if not url:
-        print("DATABASE_URL is not set (see .env.example).", file=sys.stderr)
+        print("DATABASE_URL is not set.", file=sys.stderr)
         return 2
     engine = db.create_db_engine(url)
 
@@ -28,7 +28,7 @@ def main(argv=None):
         print("OK: tables are present (existing data was not touched).")
     elif args.command == "seed":
         n = db.seed_db(engine)
-        print(f"OK: {n} sample event(s) added.")
+        print(f"OK: {n} event(s) added.")
     else:
         try:
             db.check_ready(engine)

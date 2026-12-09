@@ -1,78 +1,38 @@
-# Event Booking Starter (AWS learning project)
+# Event Booking
 
-A small web app for learning AWS, not software engineering. Visitors browse seeded events, see remaining tickets, reserve tickets and view a confirmation. **Learning use only**: no payments, no emails, no real personal data (use an optional made-up *alias*).
+An event listing and ticket reservation service. Visitors can browse upcoming events, check availability, reserve tickets, and view a confirmation code.
 
-Stack: Flask + PostgreSQL, server-rendered HTML/CSS, Gunicorn. Everything runs locally with Docker Compose; nothing needs AWS to run.
+Stack: Flask, PostgreSQL, server-rendered HTML/CSS, and Gunicorn. Run the application locally with Docker Compose.
 
-## 1. Folder tree (put files exactly here)
+Reservations are stored in the database. Payment processing, email notifications, customer accounts, and event management are not currently integrated.
 
-```
-event-booking-starter/
-├── README.md
-├── .env.example
-├── .gitignore
-├── .dockerignore
-├── Dockerfile
-├── compose.yaml
-├── requirements.txt
-├── manage.py                  # init-db / seed / check-db commands
-├── wsgi.py                    # Gunicorn entry point
-├── app/
-│   ├── __init__.py            # create_app(): wires everything together
-│   ├── config.py              # reads environment variables
-│   ├── db.py                  # tables + all SQL (transaction, capacity rule)
-│   ├── seed_data.py           # sample events
-│   ├── validation.py          # form validation
-│   ├── security.py            # stateless CSRF token
-│   ├── logging_config.py      # JSON logs to stdout
-│   ├── routes.py              # pages + /healthz + /readyz
-│   ├── static/
-│   │   ├── style.css
-│   │   └── hero.svg
-│   └── templates/
-│       ├── base.html
-│       ├── events.html
-│       ├── event_detail.html
-│       ├── confirmation.html
-│       └── error.html
-└── tests/
-    ├── __init__.py
-    ├── test_app.py
-    ├── test_db.py
-    ├── test_logging.py
-    ├── test_security.py
-    └── test_validation.py
-```
-
-### If you received the bundle download
-
-You have two downloads: `event-booking-starter-bundle.txt` and `unpack_bundle.py`. Save **both in the same empty working folder, side by side and outside the project folder** (the project folder does not exist yet), for example:
+## Project structure
 
 ```
-my-aws-learning/                 <- any folder you choose
-├── event-booking-starter-bundle.txt
-├── unpack_bundle.py
-└── event-booking-starter/       <- created for you by the next command
+app/       Flask application, database, templates, and static assets
+tests/     Unit, database, security, and web application tests
+manage.py  Database initialization, event catalog, and health commands
+compose.yaml
 ```
 
-```bash
-cd my-aws-learning
-python3 unpack_bundle.py event-booking-starter-bundle.txt
-cd event-booking-starter
-```
-
-Expected: `Created 30 files in .../event-booking-starter`. The script creates a brand-new `event-booking-starter/` folder and **refuses to run if that name already exists** (rename or delete the old one first). It never overwrites files. If the end marker or file count is missing or inconsistent it stops and leaves nothing behind (it cannot detect other kinds of corruption). Every later command in this README is run from inside `event-booking-starter/`.
-
-## 2. Run with Docker Compose (recommended)
+## Run with Docker Compose
 
 Needs Docker with Compose v2. Run from inside `event-booking-starter/`.
 
 ```bash
-cp .env.example .env
 python3 -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Edit `.env`: paste that output as `SECRET_KEY`, and set `POSTGRES_PASSWORD` (letters and digits only). Then:
+Set `SECRET_KEY` to the generated value and configure the database variables in `.env`:
+
+```dotenv
+SECRET_KEY=<generated-value>
+POSTGRES_USER=eventapp
+POSTGRES_PASSWORD=<letters-and-digits>
+POSTGRES_DB=eventbooking
+```
+
+Then start the services and initialize the event catalog:
 
 ```bash
 docker compose up -d --build
@@ -80,11 +40,9 @@ docker compose exec web python manage.py init-db
 docker compose exec web python manage.py seed
 ```
 
-Expected: `OK: tables are present ...` and `OK: 4 sample event(s) added.` (a second `seed` prints `0`).
+Expected: `OK: tables are present ...` and `OK: 4 event(s) added.` (a second `seed` prints `0`).
 
-Open http://localhost:8000 (Compose publishes the port on your own computer only, `127.0.0.1`; to let other devices connect, deliberately change `127.0.0.1:8000:8000` to `8000:8000` in `compose.yaml`). You should see 4 events. Try:
-- Open "VPC Networking Night" (only 3 seats), reserve 2, see the confirmation code; the list now shows `1 of 3 tickets left`.
-- Reserve 2 more: you get "Only 1 ticket(s) left" (no overbooking).
+Open http://localhost:8000. You should see four events. Select an event, choose a ticket quantity, and confirm the reservation to receive a reservation code.
 - `curl -i localhost:8000/healthz` -> `200` `{"status":"ok"}`; `curl -i localhost:8000/readyz` -> `200` `{"database":"up","status":"ok"}`.
 - `docker compose logs web` shows one JSON log line per request (see "Logs" in section 6 for exactly what is and is not logged).
 

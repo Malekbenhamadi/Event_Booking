@@ -1,15 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Reservation confirmed{% endblock %}
 {% block content %}
-<h1>Reservation confirmed</h1>
-<div class="card">
-  <p>Your reservation code:</p>
-  <p class="code">{{ r.code }}</p>
-  <p><strong>{{ r.title }}</strong><br>
-     {{ r.starts_at|fmt_dt }} &middot; {{ r.venue }}</p>
-  <p>Tickets: {{ r.quantity }}</p>
-  {% if r.alias %}<p>Alias: {{ r.alias }}</p>{% endif %}
-  <p class="meta">Demo only: no payment was taken. Keep this page's address to view the reservation again.</p>
-</div>
-<p><a href="{{ url_for('main.index') }}">&larr; Back to events</a></p>
+<div class="page-top"><a class="back-link" href="{{ url_for('main.index') }}"><span aria-hidden="true">←</span> Back to events</a><span class="page-context">RESERVATION / CONFIRMED</span></div>
+<section class="confirmation" aria-labelledby="confirmation-title">
+  <div class="success-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none"><path d="m8 16 5 5L24 10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <p class="eyebrow">YOUR PLACE IS RESERVED</p>
+  <h1 id="confirmation-title">Reservation confirmed</h1>
+  <p class="confirmation-intro">Your spot is reserved. Keep the details below handy.</p>
+  <div class="reservation-ticket">
+    <div class="ticket-main"><span class="ticket-label">YOUR EVENT</span><h2>{{ r.title }}</h2><dl class="ticket-facts"><div><dt>When</dt><dd>{{ r.starts_at|fmt_dt }}</dd></div><div><dt>Where</dt><dd>{{ r.venue }}</dd></div><div><dt>Tickets</dt><dd>{{ r.quantity }}</dd></div>{% if r.alias %}<div><dt>Attendee name</dt><dd>{{ r.alias }}</dd></div>{% endif %}</dl></div>
+    <div class="ticket-code"><p class="eyebrow">RESERVATION CODE</p><p class="code">{{ r.code }}</p><p>Keep this page's address to view the reservation again. Treat the link as private.</p></div>
+  </div>
+  <a class="button" href="{{ url_for('main.index') }}">Back to events <span aria-hidden="true">↗</span></a>
+</section>
 {% endblock %}

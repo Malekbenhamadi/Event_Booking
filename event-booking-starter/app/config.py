@@ -38,7 +38,7 @@ def load_config(overrides=None):
         cfg.update(overrides)
 
     if not cfg["DATABASE_URL"]:
-        raise ConfigError("DATABASE_URL is not set (see .env.example)")
+        raise ConfigError("DATABASE_URL is not set")
     key = cfg["SECRET_KEY"]
     if len(key) < 32 or key.upper().startswith("CHANGE_ME"):
         raise ConfigError(

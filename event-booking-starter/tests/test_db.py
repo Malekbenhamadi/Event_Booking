@@ -67,9 +67,9 @@ class DbTests(unittest.TestCase):
 
     def test_seed_does_not_reset_reserved_counts(self):
         db.seed_db(self.engine)
-        db.reserve_tickets(self.engine, "vpc-networking-night", 2, None)
+        db.reserve_tickets(self.engine, "seasonal-supper-club", 2, None)
         db.seed_db(self.engine)
-        self.assertEqual(self._remaining("vpc-networking-night"), 1)
+        self.assertEqual(self._remaining("seasonal-supper-club"), 6)
 
     def test_reserve_reduces_remaining_and_stores_reservation(self):
         self._make_event()

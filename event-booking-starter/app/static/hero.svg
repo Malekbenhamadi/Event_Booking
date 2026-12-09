@@ -1,8 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ticket icon">
-  <rect x="6" y="16" width="52" height="32" rx="5" fill="#ffffff" stroke="#0b6e99" stroke-width="3"/>
-  <circle cx="6" cy="32" r="5" fill="#0b6e99"/>
-  <circle cx="58" cy="32" r="5" fill="#0b6e99"/>
-  <line x1="24" y1="20" x2="24" y2="44" stroke="#0b6e99" stroke-width="2" stroke-dasharray="3 3"/>
-  <rect x="30" y="25" width="20" height="4" rx="2" fill="#0b6e99"/>
-  <rect x="30" y="33" width="14" height="4" rx="2" fill="#9aa5b1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" width="480" height="360" fill="none">
+  <defs><linearGradient id="panel" x1="145" y1="100" x2="355" y2="255" gradientUnits="userSpaceOnUse"><stop stop-color="#386852"/><stop offset="1" stop-color="#173c32"/></linearGradient><linearGradient id="cloud" x1="180" y1="100" x2="300" y2="235" gradientUnits="userSpaceOnUse"><stop stop-color="#e6ffc5"/><stop offset="1" stop-color="#acd974"/></linearGradient></defs>
+  <ellipse cx="248" cy="186" rx="205" ry="92" transform="rotate(-30 248 186)" stroke="#b9df9a" stroke-opacity=".18"/>
+  <ellipse cx="248" cy="186" rx="166" ry="128" transform="rotate(-30 248 186)" stroke="#b9df9a" stroke-opacity=".12"/>
+  <path d="M53 256h56m271-141h42M100 73v19m-10-9h20m269 192v17m-9-8h18" stroke="#b9df9a" stroke-opacity=".45"/>
+  <path d="m130 142 129-69 113 65v147l-129 68-113-64V142Z" fill="#0c2524" fill-opacity=".6"/>
+  <path d="m128 118 129-69 113 65v147l-129 68-113-64V118Z" fill="url(#panel)" stroke="#6c9674" stroke-opacity=".6"/>
+  <path d="m128 118 113 65 129-69M241 183v146" stroke="#8bb782" stroke-opacity=".6"/>
+  <path d="m152 132 90 51 103-56M152 156l64 36m-64-12 64 36m-64-12 64 36m-64-12 64 36" stroke="#5d8a68" stroke-opacity=".55"/>
+  <path d="m270 227 50-27v46l-50 26v-45Z" fill="#204c3c" stroke="#739c74"/>
+  <path d="m281 233 9 6 18-27" stroke="#cdf49e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M217 78c-10-17-35-20-49-6-11 11-12 23-8 32-22 5-26 33-9 45l61 36c20 12 47 10 59-6 10-13 5-28-7-36 6-19-4-40-22-49-9-6-17-9-25-16Z" fill="#0d2826" fill-opacity=".3" transform="translate(26 17)"/>
+  <path d="M236 77c-4-25-35-40-54-24-12 9-16 25-11 39-22-2-36 24-21 41l67 39c17 10 42 10 56-4 13-14 8-32-6-41 5-21-9-43-31-50Z" fill="url(#cloud)" stroke="#eaffd5" stroke-width="1.5"/>
+  <path d="m179 117 45 26m-32-39 44 26" stroke="#6f9d5d" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+  <circle cx="88" cy="247" r="7" fill="#d7f9a7"/>
+  <circle cx="395" cy="122" r="5" fill="#d7f9a7"/>
+  <circle cx="340" cy="48" r="3" fill="#98bf84"/>
+  <path d="m87 241 38-22m247-86 20-11" stroke="#d7f9a7" stroke-opacity=".5" stroke-dasharray="3 5"/>
 </svg>

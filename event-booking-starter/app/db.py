@@ -89,7 +89,7 @@ def init_db(engine):
 
 
 def seed_db(engine, now=None):
-    """Insert sample events that do not exist yet (matched by slug).
+    """Insert catalog events that do not exist yet (matched by slug).
 
     Returns how many were inserted. Existing rows (and their reservations) are
     left untouched, so running this twice is harmless.

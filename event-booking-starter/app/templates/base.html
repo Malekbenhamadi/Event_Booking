@@ -1,24 +1,29 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Event Booking{% endblock %} - Learning Demo</title>
-  <link rel="stylesheet" href="{{ static_url('style.css') }}">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Event Booking{% endblock %} · Discover local events</title>
+  <link rel="stylesheet" href="{{ static_url('style.css') }}?v=events-20261209">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
-    <a class="brand" href="{{ url_for('main.index') }}">
-      <img src="{{ static_url('hero.svg') }}" alt="" width="40" height="40">
-      Event Booking
-    </a>
-    <span class="badge">Learning demo - no real payments</span>
+    <div class="header-inner wrap">
+      <a class="brand" href="{{ url_for('main.index') }}" aria-label="Event Booking home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="32" height="32" fill="none"><path d="M6 8h20v6a2 2 0 0 0 0 4v6H6v-6a2 2 0 0 0 0-4V8Z" stroke="currentColor" stroke-width="1.8"/><path d="M13 10v3m0 2v3m0 2v2m5-9h4m-4 5h4" stroke="currentColor" stroke-width="1.8"/></svg></span>
+        <span>Event Booking<span class="brand-subtitle">EVENTS WORTH EXPERIENCING</span></span>
+      </a>
+      <nav aria-label="Main navigation"><a class="nav-link" href="{{ url_for('main.index') }}">Explore events <span aria-hidden="true">↗</span></a></nav>
+    </div>
   </header>
-  <main>
+  <main id="main-content" class="wrap" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
-  <footer>
-    <p>AWS learning project. Please do not enter real personal data.</p>
+  <footer class="site-footer wrap">
+    <div><strong>Find your next great experience.</strong><p>Discover events and reserve your place.</p></div>
+    <p class="privacy-note">Keep your reservation confirmation link private.</p>
   </footer>
 </body>
 </html>
