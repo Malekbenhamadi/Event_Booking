@@ -84,24 +84,6 @@ Key Engineering & Architectural Highlights
 • OpenID Connect (OIDC) Federation: Eliminated long-lived AWS_ACCESS_KEY_ID secrets in GitHub by federating trust directly to the repository's main branch.
 • Automated Rolling Container Deployment: Images are scanned for vulnerabilities on push to Amazon ECR (with a lifecycle policy retaining the 5 most recent builds), followed by an AWS SSM Send-Command execution that pulls :latest and swaps the running Docker container on all active EC2 instances with zero instance reboots.
 
-Repository Structure
-
-├── .github/
-│   └── workflows/
-│       └── deploy.yml          # CI/CD pipeline: unit tests, OIDC auth, ECR push, SSM deploy
-├── event-booking-starter/      # Flask + SQLAlchemy + Gunicorn application & unit tests
-└── Infrastructure/             # Modular Terraform configuration
-    ├── network.tf              # VPC, public/private subnets across 2 AZs
-    ├── routing.tf              # Internet Gateway, NAT Gateway, route tables
-    ├── security.tf             # Chained ALB, EC2, and RDS security groups
-    ├── rds.tf                  # Multi-AZ PostgreSQL instance & DB subnet group
-    ├── ecr.tf                  # Private container registry & lifecycle policy
-    ├── github_oidc.tf          # GitHub OIDC provider & least-privilege deploy role
-    ├── alb.tf                  # Application Load Balancer, target group, HTTP listener
-    ├── compute.tf              # EC2 IAM role, Launch Template, Auto Scaling Group
-    ├── waf.tf                  # AWS WAFv2 Web ACL & ALB association
-    ├── variables.tf            # Input variable declarations
-    └── outputs.tf              # ALB DNS endpoint & resource outputs
 
 Quick Deployment Guide
 
