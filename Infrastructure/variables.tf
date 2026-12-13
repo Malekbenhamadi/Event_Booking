@@ -21,3 +21,9 @@ variable "app_port" {
   type        = number
   default     = 8000
 }
+
+variable "db_password" {
+  description = "Master password for the RDS PostgreSQL database"
+  type        = string
+  sensitive   = true
+}
