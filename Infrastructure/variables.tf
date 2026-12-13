@@ -27,3 +27,9 @@ variable "db_password" {
   type        = string
   sensitive   = true
 }
+
+variable "app_secret_key" {
+  description = "Flask SECRET_KEY for session signing and security"
+  type        = string
+  sensitive   = true
+}
