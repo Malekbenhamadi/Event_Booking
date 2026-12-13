@@ -1,11 +1,9 @@
-# Tell AWS to trust GitHub as an Identity Provider
 resource "aws_iam_openid_connect_provider" "github" {
-  url             = "https://githubusercontent.com"
-  client_id_list  = ["https://amazonaws.com"]
+  url             = "https://token.actions.githubusercontent.com"
+  client_id_list  = ["sts.amazonaws.com"]
   thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1", "1c58a3a8518e8759bf075b76b750d4f2df264fcd"]
 }
 
-# WHO can assume this role 
 data "aws_iam_policy_document" "github_assume_role" {
   statement {
     actions = ["sts:AssumeRoleWithWebIdentity"]
@@ -17,17 +15,18 @@ data "aws_iam_policy_document" "github_assume_role" {
 
     condition {
       test     = "StringEquals"
-      variable = "https://githubusercontent.com:aud"
-      values   = ["https://amazonaws.com"]
+      variable = "token.actions.githubusercontent.com:aud"
+      values   = ["sts.amazonaws.com"]
     }
 
     condition {
-      test     = "StringLike"
-      variable = "https://githubusercontent.com:sub"
-      values   = ["repo:Malekbenhamadi/Event_Booking:ref:refs/heads/main"]
+      test     = "StringEquals"
+      variable = "token.actions.githubusercontent.com:sub"
+      values   = ["repo:Malekbenhamadi@116955438/Event_Booking@1487551394:ref:refs/heads/main"]
     }
   }
 }
+
 
 # IAM Role for GitHub Actions
 resource "aws_iam_role" "github_actions" {
