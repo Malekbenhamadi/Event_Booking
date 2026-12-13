@@ -66,3 +66,33 @@ resource "aws_iam_role_policy" "github_ecr" {
 }
 
 
+resource "aws_iam_role_policy" "github_actions_ssm_deploy" {
+  name = "${var.project_name}-github-actions-ssm-deploy"
+  role = "github-actions-deploy-role"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["ssm:SendCommand"]
+        Resource = "arn:aws:ssm:eu-north-1::document/AWS-RunShellScript"
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["ssm:SendCommand"]
+        Resource = "arn:aws:ec2:eu-north-1:*:instance/*"
+        Condition = {
+          StringEquals = {
+            "aws:ResourceTag/Name" = "${var.project_name}-asg-instance"
+          }
+        }
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["ssm:GetCommandInvocation", "ssm:ListCommandInvocations"]
+        Resource = "*"
+      }
+    ]
+  })
+}
