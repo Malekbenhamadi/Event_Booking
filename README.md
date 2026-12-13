@@ -4,55 +4,56 @@ A containerized full-stack Event Booking web application deployed on AWS (eu-nor
 
 Architecture Overview
 
-Show Code
-flowchart TB
-    User([End User / Browser]) -->|HTTP :80| WAF[AWS WAFv2 Web ACL<br/>Common Rules · SQLi · Rate Limiting]
-    WAF --> ALB[Application Load Balancer<br/>Public Subnets · AZ1 & AZ2]
 
-    subgraph VPC["Custom VPC (10.0.0.0/16) — eu-north-1"]
-        subgraph Public["Public Subnets (AZ1 & AZ2)"]
+```mermaid
+flowchart TB
+    User(["End User / Browser"]) -->|"HTTP :80"| WAF["AWS WAFv2 Web ACL\nCommon Rules - SQLi - Rate Limit"]
+    WAF --> ALB["Application Load Balancer\nPublic Subnets - AZ1 & AZ2"]
+
+    subgraph VPC["Custom VPC 10.0.0.0/16 - eu-north-1"]
+        subgraph Public["Public Subnets - AZ1 & AZ2"]
             ALB
-            NAT[NAT Gateway]
-            IGW[Internet Gateway]
+            NAT["NAT Gateway"]
+            IGW["Internet Gateway"]
         end
 
-        subgraph PrivateApp["Private App Subnets (AZ1 & AZ2)"]
-            ASG[Auto Scaling Group]
-            EC2_1[EC2 Instance · AZ1<br/>Docker + Gunicorn :8000]
-            EC2_2[EC2 Instance · AZ2<br/>Docker + Gunicorn :8000]
+        subgraph PrivateApp["Private App Subnets - AZ1 & AZ2"]
+            ASG["Auto Scaling Group"]
+            EC2_1["EC2 Instance AZ1\nDocker + Gunicorn :8000"]
+            EC2_2["EC2 Instance AZ2\nDocker + Gunicorn :8000"]
             ASG --- EC2_1
             ASG --- EC2_2
         end
 
-        subgraph PrivateDB["Private Database Subnets (AZ1 & AZ2)"]
-            RDS_P[(RDS PostgreSQL 16.3<br/>Primary · AZ1)]
-            RDS_S[(RDS PostgreSQL 16.3<br/>Synchronous Standby · AZ2)]
-            RDS_P <-->|Synchronous Replication| RDS_S
+        subgraph PrivateDB["Private Database Subnets - AZ1 & AZ2"]
+            RDS_P[("RDS PostgreSQL 16.3\nPrimary - AZ1")]
+            RDS_S[("RDS PostgreSQL 16.3\nStandby Replica - AZ2")]
+            RDS_P <-->|"Sync Replication"| RDS_S
         end
     end
 
-    ALB -->|HTTP :8000| EC2_1
-    ALB -->|HTTP :8000| EC2_2
-    EC2_1 -->|PostgreSQL :5432| RDS_P
-    EC2_2 -->|PostgreSQL :5432| RDS_P
-    EC2_1 -.->|Outbound Image Pull & OS Updates| NAT
-    EC2_2 -.->|Outbound Image Pull & OS Updates| NAT
+    ALB -->|"HTTP :8000"| EC2_1
+    ALB -->|"HTTP :8000"| EC2_2
+    EC2_1 -->|"PostgreSQL :5432"| RDS_P
+    EC2_2 -->|"PostgreSQL :5432"| RDS_P
+    EC2_1 -.->|"Outbound Pull & Updates"| NAT
+    EC2_2 -.->|"Outbound Pull & Updates"| NAT
     NAT -.-> IGW
 
-    subgraph CICD["GitHub Actions CI/CD & Container Registry"]
-        GH[Push to main] -->|1. Run Unit Tests| TEST[Python unittest Gate]
-        TEST -->|2. OIDC Auth| OIDC[AWS IAM OIDC Role<br/>Zero Static Keys]
-        OIDC -->|3. Build & Push :latest / :sha| ECR[Amazon ECR<br/>Scan on Push · Lifecycle Policy]
-        OIDC -->|4. Trigger Rolling Update| SSM[AWS Systems Manager<br/>SSM Send-Command]
+    subgraph CICD["GitHub Actions CI/CD & Registry"]
+        GH["Push to main"] -->|"1. Unit Tests"| TEST["Python unittest Gate"]
+        TEST -->|"2. OIDC Auth"| OIDC["AWS IAM OIDC Role\nZero Static Keys"]
+        OIDC -->|"3. Build & Push"| ECR["Amazon ECR\nScan on Push - Lifecycle"]
+        OIDC -->|"4. Rolling Update"| SSM["AWS Systems Manager\nSSM Send-Command"]
     end
 
-    EC2_1 -.->|Pull Image| ECR
-    EC2_2 -.->|Pull Image| ECR
-    SSM -.->|Zero-SSH Container Swap| EC2_1
-    SSM -.->|Zero-SSH Container Swap| EC2_2
+    EC2_1 -.->|"Pull Image"| ECR
+    EC2_2 -.->|"Pull Image"| ECR
+    SSM -.->|"Zero-SSH Swap"| EC2_1
+    SSM -.->|"Zero-SSH Swap"| EC2_2
+```
 
 Key Engineering & Architectural Highlights
-
 
 1. Multi-Tier Network Isolation (network.tf & routing.tf)
 
@@ -102,9 +103,7 @@ Repository Structure
     ├── variables.tf            # Input variable declarations
     └── outputs.tf              # ALB DNS endpoint & resource outputs
 
-
 Quick Deployment Guide
-
 
 Prerequisites
 
