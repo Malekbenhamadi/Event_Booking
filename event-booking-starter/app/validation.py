@@ -29,7 +29,7 @@ def validate_reservation(form, max_tickets):
     alias = (form.get("alias") or "").strip()
     if len(alias) > ALIAS_MAX_LENGTH:
         errors["alias"] = f"Name can be at most {ALIAS_MAX_LENGTH} characters."
-    elif not _ALIAS_RE.match(alias):
+    elif alias and not _ALIAS_RE.match(alias):
         errors["alias"] = "Enter a valid name using letters, spaces, apostrophes, hyphens or periods."
     else:
         cleaned["alias"] = alias or None

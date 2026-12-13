@@ -10,9 +10,15 @@ class ValidationTests(unittest.TestCase):
         self.assertEqual(c, {"quantity": 2, "alias": "O'Connor"})
 
     def test_alias_optional(self):
-        c, e = validate_reservation({"quantity": "1", "alias": ""}, 5)
-        self.assertEqual(e, {})
-        self.assertIsNone(c["alias"])
+        for form in (
+            {"quantity": "1", "alias": ""},
+            {"quantity": "1", "alias": "   "},
+            {"quantity": "1"},
+        ):
+            with self.subTest(form=form):
+                c, e = validate_reservation(form, 5)
+                self.assertEqual(e, {})
+                self.assertIsNone(c["alias"])
 
     def test_bad_quantities(self):
         for bad in ["", "0", "-1", "6", "abc", "1.5", "1e2", " ", "\u0663", "9999"]:

@@ -135,10 +135,13 @@ class AppTests(unittest.TestCase):
         from app import create_app
 
         other = create_app({"DATABASE_URL": "sqlite:///" + os.path.join(self._tmp.name, "empty.sqlite3"), "SECRET_KEY": KEY})
-        c = other.test_client()
-        self.assertEqual(c.get("/healthz").status_code, 200)
-        self.assertEqual(c.get("/readyz").status_code, 503)
-        self.assertEqual(c.get("/").status_code, 503)
+        try:
+            c = other.test_client()
+            self.assertEqual(c.get("/healthz").status_code, 200)
+            self.assertEqual(c.get("/readyz").status_code, 503)
+            self.assertEqual(c.get("/").status_code, 503)
+        finally:
+            other.extensions["db_engine"].dispose()
 
     def test_placeholder_secret_refuses_to_start(self):
         from app.config import ConfigError, load_config
